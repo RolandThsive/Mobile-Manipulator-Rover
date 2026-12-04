@@ -1,0 +1,197 @@
+object_width_mm,build,element,grip_at_failure_N_per_jaw,payload_at_failure_kg
+5,PETG,worm D-bore,7.7,0.79
+5,PETG,worm-wheel teeth,12.4,1.27
+5,PETG,worm neck torsion,17.4,1.77
+5,PETG,gear axle (6 mm),50.7,5.17
+5,PETG,684 bearings (C),87.0,8.87
+5,PETG,pin C (4 mm),139.5,14.23
+5,PETG,694 bearings (A),151.6,15.46
+5,PETG,pin A (4 mm),156.3,15.94
+5,PETG,pin B (5 mm),156.9,16.0
+5,PETG,link,193.2,19.7
+5,PETG,gear arm,211.3,21.54
+5,PETG,625 bearings (B),259.1,26.42
+5,PETG,M2 screws arm-wheel,283.2,28.88
+5,PETG,jaw,298.2,30.41
+5,Aluminium,gear axle (6 mm),50.7,5.17
+5,Aluminium,worm D-bore,64.0,6.53
+5,Aluminium,worm-wheel teeth,76.1,7.76
+5,Aluminium,684 bearings (C),87.0,8.87
+5,Aluminium,worm neck torsion,102.4,10.44
+5,Aluminium,pin C (4 mm),139.5,14.23
+5,Aluminium,694 bearings (A),151.6,15.46
+5,Aluminium,pin A (4 mm),156.3,15.94
+5,Aluminium,pin B (5 mm),156.9,16.0
+5,Aluminium,625 bearings (B),259.1,26.42
+5,Aluminium,M2 screws arm-wheel,283.2,28.88
+5,Aluminium,link,1184.9,120.83
+5,Aluminium,gear arm,1749.3,178.37
+5,Aluminium,jaw,1829.1,186.52
+20,PETG,worm D-bore,9.1,0.93
+20,PETG,worm-wheel teeth,14.6,1.49
+20,PETG,worm neck torsion,20.4,2.08
+20,PETG,gear axle (6 mm),59.4,6.06
+20,PETG,684 bearings (C),95.5,9.74
+20,PETG,pin C (4 mm),153.2,15.62
+20,PETG,694 bearings (A),170.1,17.34
+20,PETG,pin B (5 mm),172.3,17.56
+20,PETG,pin A (4 mm),175.3,17.88
+20,PETG,link,212.1,21.63
+20,PETG,gear arm,250.9,25.59
+20,PETG,625 bearings (B),284.5,29.01
+20,PETG,jaw,312.8,31.9
+20,PETG,M2 screws arm-wheel,332.5,33.91
+20,Aluminium,gear axle (6 mm),59.4,6.06
+20,Aluminium,worm D-bore,75.2,7.67
+20,Aluminium,worm-wheel teeth,89.4,9.12
+20,Aluminium,684 bearings (C),95.5,9.74
+20,Aluminium,worm neck torsion,120.2,12.26
+20,Aluminium,pin C (4 mm),153.2,15.62
+20,Aluminium,694 bearings (A),170.1,17.34
+20,Aluminium,pin B (5 mm),172.3,17.56
+20,Aluminium,pin A (4 mm),175.3,17.88
+20,Aluminium,625 bearings (B),284.5,29.01
+20,Aluminium,M2 screws arm-wheel,332.5,33.91
+20,Aluminium,link,1301.0,132.66
+20,Aluminium,jaw,1918.6,195.64
+20,Aluminium,gear arm,2077.5,211.85
+40,PETG,worm D-bore,10.6,1.08
+40,PETG,worm-wheel teeth,17.0,1.73
+40,PETG,worm neck torsion,23.8,2.43
+40,PETG,gear axle (6 mm),70.0,7.14
+40,PETG,684 bearings (C),108.8,11.09
+40,PETG,pin C (4 mm),174.4,17.78
+40,PETG,pin B (5 mm),196.1,20.0
+40,PETG,694 bearings (A),200.8,20.47
+40,PETG,pin A (4 mm),206.9,21.1
+40,PETG,link,241.5,24.62
+40,PETG,gear arm,320.4,32.67
+40,PETG,625 bearings (B),323.9,33.03
+40,PETG,jaw,334.1,34.07
+40,PETG,M2 screws arm-wheel,387.6,39.52
+40,Aluminium,gear axle (6 mm),70.0,7.14
+40,Aluminium,worm D-bore,87.6,8.93
+40,Aluminium,worm-wheel teeth,104.2,10.62
+40,Aluminium,684 bearings (C),108.8,11.09
+40,Aluminium,worm neck torsion,140.1,14.29
+40,Aluminium,pin C (4 mm),174.4,17.78
+40,Aluminium,pin B (5 mm),196.1,20.0
+40,Aluminium,694 bearings (A),200.8,20.47
+40,Aluminium,pin A (4 mm),206.9,21.1
+40,Aluminium,625 bearings (B),323.9,33.03
+40,Aluminium,M2 screws arm-wheel,387.6,39.52
+40,Aluminium,link,1481.1,151.03
+40,Aluminium,jaw,2048.9,208.93
+40,Aluminium,gear arm,2652.6,270.48
+60,PETG,worm D-bore,12.4,1.27
+60,PETG,worm-wheel teeth,19.9,2.03
+60,PETG,worm neck torsion,27.9,2.85
+60,PETG,gear axle (6 mm),82.7,8.44
+60,PETG,684 bearings (C),124.4,12.68
+60,PETG,pin C (4 mm),199.4,20.33
+60,PETG,pin B (5 mm),224.2,22.86
+60,PETG,694 bearings (A),240.9,24.57
+60,PETG,pin A (4 mm),248.3,25.32
+60,PETG,link,276.1,28.16
+60,PETG,jaw,355.3,36.23
+60,PETG,625 bearings (B),370.3,37.76
+60,PETG,gear arm,402.9,41.09
+60,PETG,M2 screws arm-wheel,454.6,46.36
+60,Aluminium,gear axle (6 mm),82.7,8.44
+60,Aluminium,worm D-bore,102.8,10.48
+60,Aluminium,worm-wheel teeth,122.2,12.46
+60,Aluminium,684 bearings (C),124.4,12.68
+60,Aluminium,worm neck torsion,164.4,16.76
+60,Aluminium,pin C (4 mm),199.4,20.33
+60,Aluminium,pin B (5 mm),224.2,22.86
+60,Aluminium,694 bearings (A),240.9,24.57
+60,Aluminium,pin A (4 mm),248.3,25.32
+60,Aluminium,625 bearings (B),370.3,37.76
+60,Aluminium,M2 screws arm-wheel,454.6,46.36
+60,Aluminium,link,1693.5,172.69
+60,Aluminium,jaw,2179.2,222.21
+60,Aluminium,gear arm,3336.2,340.2
+80,PETG,worm D-bore,14.8,1.51
+80,PETG,worm-wheel teeth,23.7,2.42
+80,PETG,worm neck torsion,33.3,3.39
+80,PETG,gear axle (6 mm),100.1,10.2
+80,PETG,684 bearings (C),142.6,14.54
+80,PETG,pin C (4 mm),228.6,23.31
+80,PETG,pin B (5 mm),257.1,26.21
+80,PETG,694 bearings (A),294.8,30.06
+80,PETG,pin A (4 mm),303.8,30.98
+80,PETG,link,316.5,32.28
+80,PETG,jaw,374.5,38.19
+80,PETG,625 bearings (B),424.6,43.29
+80,PETG,gear arm,490.5,50.01
+80,PETG,M2 screws arm-wheel,541.8,55.25
+80,Aluminium,gear axle (6 mm),100.1,10.2
+80,Aluminium,worm D-bore,122.5,12.49
+80,Aluminium,684 bearings (C),142.6,14.54
+80,Aluminium,worm-wheel teeth,145.6,14.85
+80,Aluminium,worm neck torsion,195.9,19.98
+80,Aluminium,pin C (4 mm),228.6,23.31
+80,Aluminium,pin B (5 mm),257.1,26.21
+80,Aluminium,694 bearings (A),294.8,30.06
+80,Aluminium,pin A (4 mm),303.8,30.98
+80,Aluminium,625 bearings (B),424.6,43.29
+80,Aluminium,M2 screws arm-wheel,541.8,55.25
+80,Aluminium,link,1941.5,197.97
+80,Aluminium,jaw,2296.8,234.21
+80,Aluminium,gear arm,4061.0,414.1
+100,PETG,worm D-bore,18.4,1.88
+100,PETG,worm-wheel teeth,29.5,3.01
+100,PETG,worm neck torsion,41.4,4.22
+100,PETG,gear axle (6 mm),127.7,13.02
+100,PETG,684 bearings (C),163.5,16.68
+100,PETG,pin C (4 mm),262.2,26.74
+100,PETG,pin B (5 mm),294.8,30.06
+100,PETG,link,363.1,37.02
+100,PETG,694 bearings (A),369.0,37.63
+100,PETG,pin A (4 mm),380.3,38.78
+100,PETG,jaw,393.4,40.12
+100,PETG,625 bearings (B),487.0,49.66
+100,PETG,gear arm,610.1,62.21
+100,PETG,M2 screws arm-wheel,673.6,68.68
+100,Aluminium,gear axle (6 mm),127.7,13.02
+100,Aluminium,worm D-bore,152.3,15.53
+100,Aluminium,684 bearings (C),163.5,16.68
+100,Aluminium,worm-wheel teeth,181.1,18.46
+100,Aluminium,worm neck torsion,243.5,24.84
+100,Aluminium,pin C (4 mm),262.2,26.74
+100,Aluminium,pin B (5 mm),294.8,30.06
+100,Aluminium,694 bearings (A),369.0,37.63
+100,Aluminium,pin A (4 mm),380.3,38.78
+100,Aluminium,625 bearings (B),487.0,49.66
+100,Aluminium,M2 screws arm-wheel,673.6,68.68
+100,Aluminium,link,2226.8,227.07
+100,Aluminium,jaw,2413.0,246.06
+100,Aluminium,gear arm,5051.6,515.12
+120,PETG,worm D-bore,27.3,2.79
+120,PETG,worm-wheel teeth,43.9,4.47
+120,PETG,worm neck torsion,61.5,6.27
+120,PETG,684 bearings (C),186.8,19.05
+120,PETG,gear axle (6 mm),203.2,20.72
+120,PETG,pin C (4 mm),299.5,30.54
+120,PETG,pin B (5 mm),336.8,34.35
+120,PETG,jaw,409.0,41.7
+120,PETG,link,414.8,42.3
+120,PETG,694 bearings (A),464.7,47.39
+120,PETG,pin A (4 mm),479.0,48.84
+120,PETG,625 bearings (B),556.3,56.73
+120,PETG,gear arm,764.4,77.95
+120,PETG,M2 screws arm-wheel,1000.9,102.06
+120,Aluminium,684 bearings (C),186.8,19.05
+120,Aluminium,gear axle (6 mm),203.2,20.72
+120,Aluminium,worm D-bore,226.3,23.07
+120,Aluminium,worm-wheel teeth,269.0,27.43
+120,Aluminium,pin C (4 mm),299.5,30.54
+120,Aluminium,pin B (5 mm),336.8,34.35
+120,Aluminium,worm neck torsion,361.9,36.9
+120,Aluminium,694 bearings (A),464.7,47.39
+120,Aluminium,pin A (4 mm),479.0,48.84
+120,Aluminium,625 bearings (B),556.3,56.73
+120,Aluminium,M2 screws arm-wheel,1000.9,102.06
+120,Aluminium,jaw,2508.3,255.78
+120,Aluminium,link,2544.1,259.42
+120,Aluminium,gear arm,6329.1,645.39

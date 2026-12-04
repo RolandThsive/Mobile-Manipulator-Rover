@@ -1,0 +1,15 @@
+object_width_mm,gear_angle_deg,build,fails_first,grip_at_failure_N_per_jaw,payload_at_failure_kg,second,second_N,third,third_N
+5,36.18,PETG,worm D-bore,7.7,0.79,worm-wheel teeth,12.4,worm neck torsion,17.4
+5,36.18,Aluminium,gear axle (6 mm),50.7,5.17,worm D-bore,64.0,worm-wheel teeth,76.1
+20,39.98,PETG,worm D-bore,9.1,0.93,worm-wheel teeth,14.6,worm neck torsion,20.4
+20,39.98,Aluminium,gear axle (6 mm),59.4,6.06,worm D-bore,75.2,worm-wheel teeth,89.4
+40,45.8,PETG,worm D-bore,10.6,1.08,worm-wheel teeth,17.0,worm neck torsion,23.8
+40,45.8,Aluminium,gear axle (6 mm),70.0,7.14,worm D-bore,87.6,worm-wheel teeth,104.2
+60,52.75,PETG,worm D-bore,12.4,1.27,worm-wheel teeth,19.9,worm neck torsion,27.9
+60,52.75,Aluminium,gear axle (6 mm),82.7,8.44,worm D-bore,102.8,worm-wheel teeth,122.2
+80,61.4,PETG,worm D-bore,14.8,1.51,worm-wheel teeth,23.7,worm neck torsion,33.3
+80,61.4,Aluminium,gear axle (6 mm),100.1,10.2,worm D-bore,122.5,684 bearings (C),142.6
+100,72.96,PETG,worm D-bore,18.4,1.88,worm-wheel teeth,29.5,worm neck torsion,41.4
+100,72.96,Aluminium,gear axle (6 mm),127.7,13.02,worm D-bore,152.3,684 bearings (C),163.5
+120,92.58,PETG,worm D-bore,27.3,2.79,worm-wheel teeth,43.9,worm neck torsion,61.5
+120,92.58,Aluminium,684 bearings (C),186.8,19.05,gear axle (6 mm),203.2,worm D-bore,226.3
