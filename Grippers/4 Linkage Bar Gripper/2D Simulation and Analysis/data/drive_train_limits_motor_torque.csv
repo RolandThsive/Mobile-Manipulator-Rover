@@ -1,7 +1,0 @@
-build,element,max_motor_torque_kgcm
-"PETG, 100% infill (printed)",worm D-bore on the motor shaft,2.26
-"PETG, 100% infill (printed)",worm-wheel teeth (Lewis),3.63
-"PETG, 100% infill (printed)","worm neck torsion (y = 8.85 mm, Zp 18.5 mm3)",5.09
-Aluminium 6061-T6,worm D-bore on the motor shaft,18.73
-Aluminium 6061-T6,worm-wheel teeth (Lewis),22.27
-Aluminium 6061-T6,"worm neck torsion (y = 8.85 mm, Zp 18.5 mm3)",29.96

@@ -1,5 +1,0 @@
-material,tensile_or_yield_MPa,shear_MPa,bearing_MPa,E_MPa,poisson
-"PETG, 100% infill (printed)",45.0,27.0,50.0,2000.0,0.38
-Aluminium 6061-T6,276.0,159.0,414.0,69000.0,0.33
-SS304 (annealed),215.0,124.7,,193000,0.3
-Brass (drawn),200.0,116.0,,100000,0.3
