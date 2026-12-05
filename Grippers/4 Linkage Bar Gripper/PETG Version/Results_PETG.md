@@ -1,6 +1,6 @@
 # Simulation results: 4 linkage bar gripper, PETG version
 
-This page sums up the 3D finite-element analysis (FEA) of the 3D-printed gripper in [`PETG Version`](PETG%20Version/CAD/Step%20Files/Assemblies/Assembly_GripperV5d6_N20_3DPrinted.step) (Gripper V5.6, N20 motor). It answers three questions:
+This page sums up the 3D finite-element analysis (FEA) of the 3D-printed gripper, [`Assembly_GripperV5d6_N20_3DPrinted.step`](CAD/Step%20Files/Assemblies/Assembly_GripperV5d6_N20_3DPrinted.step) (Gripper V5.6, N20 motor). It answers three questions:
 
 1. **Which TPU should the pads be printed in: 95A, 85A or 60A?** ([section 2](#2-tpu-pad-grades-95a-85a-and-60a-compared))
 2. **How hard do different loads work the PETG parts?** ([section 3](#3-the-petg-parts-under-different-loads))
@@ -278,11 +278,11 @@ Bold: more than the 2.2 kg·cm the motor is allowed. These containers slip at a 
 - **Squeeze test:** press a pad against a can with a known force and measure how far it squeezes. This checks the TPU stiffness.
 - **Peel test:** print a short strip of jaw with its interlocked pad and pull the pad off. This checks the bond.
 
-**Full reports.** Each pad grade has its own full 3D report, with data tables, scripts and a FreeCAD FEM set-up, in [`PETG Version/3D Simulation and Analysis`](PETG%20Version/3D%20Simulation%20and%20Analysis/README.md):
+**Full reports.** Each pad grade has its own full 3D report, with data tables, scripts and a FreeCAD FEM set-up, in [`3D Simulation and Analysis`](3D%20Simulation%20and%20Analysis/README.md):
 
-- [TPU 95A](PETG%20Version/3D%20Simulation%20and%20Analysis/TPU%2095A/README.md)
-- [TPU 85A](PETG%20Version/3D%20Simulation%20and%20Analysis/TPU%2085A/README.md)
-- [TPU 60A](PETG%20Version/3D%20Simulation%20and%20Analysis/TPU%2060A/README.md)
+- [TPU 95A](3D%20Simulation%20and%20Analysis/TPU%2095A/README.md)
+- [TPU 85A](3D%20Simulation%20and%20Analysis/TPU%2085A/README.md)
+- [TPU 60A](3D%20Simulation%20and%20Analysis/TPU%2060A/README.md)
 
 The ParaView result files are in the separate `Gripper_3D_FEA_ParaView` package, one folder per grade.
 
