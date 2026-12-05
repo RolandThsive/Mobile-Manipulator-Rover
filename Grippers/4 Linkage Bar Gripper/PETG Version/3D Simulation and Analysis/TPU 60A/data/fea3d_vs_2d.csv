@@ -1,0 +1,7 @@
+case,opening_mm,grip_N,part,measure,stress_2D_MPa,stress_3D_MPa,ratio_3D_over_2D,deformation_2D_mm,deformation_3D_mm
+Can355_Top,66.07,13.4,jaw,max principal,1.374,1.508,1.1,0.2798,0.3242
+Can355_Top,66.07,13.4,link,max principal,1.878,1.953,1.04,0.0097,0.0094
+Can355_Top,66.07,13.4,arm,von Mises,1.861,2.516,1.35,0.0635,0.0536
+Can355_Side,66.07,12.7,jaw,max principal,1.301,2.067,1.59,0.2651,0.3307
+Can355_Side,66.07,12.7,link,max principal,1.779,8.691,4.88,0.0092,0.2285
+Can355_Side,66.07,12.7,arm,von Mises,1.763,3.211,1.82,0.0602,0.1419

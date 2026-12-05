@@ -1,0 +1,10 @@
+case,model,RA_x_N,RA_y_N,RA_z_N,MA_x_Nmm,MA_y_Nmm,RC_x_N,RC_y_N,RC_z_N,MC_x_Nmm,MC_y_Nmm,statics_FA_x_N,statics_FA_y_N,statics_FC_x_N,statics_FC_y_N
+Can355_Side,"bonded pad, pressure gradient over the height (this version)",4.7,-37.86,-3.68,51.2,-1.4,-17.47,40.94,5.61,-35.9,-10.6,4.87,-38.24,-17.64,41.32
+Can355_Side,"bonded pad, even pressure over the height",4.7,-37.85,-3.84,53.8,-0.7,-17.47,40.93,5.77,-32.0,-8.6,4.87,-38.24,-17.64,41.32
+Can355_Side,pad force on the seat (earlier version),4.72,-37.88,-3.92,55.6,0.3,-17.48,40.96,5.85,-31.0,-7.7,4.87,-38.24,-17.64,41.32
+OliveOil1L_Side,"bonded pad, pressure gradient over the height (this version)",5.83,-33.19,-9.42,125.3,-8.9,-28.92,41.2,16.75,6.4,19.9,5.99,-33.41,-29.08,41.42
+OliveOil1L_Side,"bonded pad, even pressure over the height",5.83,-33.19,-10.22,137.4,-6.5,-28.92,41.2,17.55,31.9,39.6,5.99,-33.41,-29.08,41.42
+OliveOil1L_Side,pad force on the seat (earlier version),5.53,-32.76,-10.49,142.6,-5.7,-28.62,40.78,17.82,46.0,52.3,5.99,-33.41,-29.08,41.42
+Chartreuse700_Side,"bonded pad, pressure gradient over the height (this version)",8.73,-39.29,-13.42,181.7,-14.1,-23.74,43.7,20.04,-105.8,-41.3,8.98,-39.75,-23.98,44.16
+Chartreuse700_Side,"bonded pad, even pressure over the height",8.72,-39.28,-13.95,190.0,-12.2,-23.73,43.69,20.57,-90.9,-32.1,8.98,-39.75,-23.98,44.16
+Chartreuse700_Side,pad force on the seat (earlier version),8.73,-39.29,-14.13,195.0,-10.0,-23.73,43.7,20.75,-89.0,-26.3,8.98,-39.75,-23.98,44.16

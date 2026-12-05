@@ -1,0 +1,25 @@
+case,container,tpu_grade,E_MPa,poisson,section_model,jaw_angle_first_touch_deg,jaw_angle_final_deg,closing_past_first_touch_deg,horizontal_pad_force_N,normal_contact_force_N,inplane_friction_N,weight_friction_N,friction_coefficient_needed,max_squeeze_mm,contact_length_mm,contact_area_mm2,peak_contact_pressure_MPa,mean_contact_pressure_MPa,peak_von_mises_MPa,max_compressive_strain_pct,max_tensile_strain_pct,contact_centroid_from_palm_end_mm,squeeze_3d_bonded_mid_height_mm,squeeze_3d_bonded_max_mm,max_compressive_strain_3d_bonded_pct,peak_von_mises_3d_bonded_MPa,bond_tension_max_MPa,bond_shear_max_MPa,model_3d
+Can355_Side,Can355,60A,3.61,0.47,plane strain,54.399,53.067,1.332,12.62,12.4,2.31,1.93,0.243,1.797,13.54,121.9,0.266,0.102,1.56,39.2,34.3,34.17,1.929,1.955,36.1,1.37,0.219,0.236,"stress pass, pressure gradient over the height"
+Can355_Side,Can355,80A,9.35,0.47,plane strain,54.399,53.76,0.639,12.92,12.64,2.69,1.93,0.262,0.849,8.57,77.1,0.329,0.164,1.97,19.0,16.7,33.47,,,,,,,
+Can355_Side,Can355,85A,12.0,0.47,plane strain,54.399,53.87,0.529,12.98,12.68,2.8,1.93,0.269,0.703,7.67,69.0,0.37,0.184,2.11,15.9,14.0,33.24,0.757,0.788,15.4,1.85,0.225,0.313,"stress pass, pressure gradient over the height"
+Can355_Side,Can355,95A,26.0,0.47,plane strain,54.399,54.107,0.292,13.13,12.75,3.14,1.93,0.289,0.386,4.91,44.2,0.572,0.288,2.61,9.1,8.0,32.51,0.417,0.444,8.9,2.32,0.212,0.366,"stress pass, pressure gradient over the height"
+Can355_Side,Can355,60A,3.61,0.47,plane stress,54.399,52.81,1.589,12.48,12.31,2.06,1.93,0.23,2.156,15.28,137.5,0.243,0.09,1.75,48.8,24.5,34.71,,,,,,,
+Can355_Side,Can355,80A,9.35,0.47,plane stress,54.399,53.624,0.775,12.86,12.59,2.62,1.93,0.258,1.033,9.53,85.8,0.3,0.147,2.11,22.6,10.9,33.61,,,,,,,
+Can355_Side,Can355,85A,12.0,0.47,plane stress,54.399,53.757,0.642,12.93,12.64,2.71,1.93,0.264,0.853,8.69,78.2,0.328,0.162,2.26,18.8,9.1,33.42,,,,,,,
+Can355_Side,Can355,95A,26.0,0.47,plane stress,54.399,54.041,0.358,13.09,12.73,3.05,1.93,0.284,0.474,5.87,52.9,0.489,0.241,2.81,10.8,6.1,32.69,,,,,,,
+OliveOil1L_Side,OliveOil1L,60A,3.61,0.47,plane strain,68.491,65.64,2.851,22.49,21.96,4.85,7.33,0.4,2.434,9.89,89.0,0.786,0.247,2.06,52.8,43.4,3.34,3.498,3.552,78.2,2.85,0.368,1.047,"stress pass, pressure gradient over the height"
+OliveOil1L_Side,OliveOil1L,80A,9.35,0.47,plane strain,68.491,67.052,1.439,23.72,22.52,7.44,7.33,0.464,1.215,5.99,53.9,1.028,0.418,2.57,25.5,21.1,2.11,,,,,,,
+OliveOil1L_Side,OliveOil1L,85A,12.0,0.47,plane strain,68.491,67.301,1.189,23.95,22.53,8.1,7.33,0.485,1.001,5.57,50.2,1.095,0.449,2.66,20.5,16.9,1.87,1.274,1.291,27.0,3.24,0.464,1.288,"stress pass, pressure gradient over the height"
+OliveOil1L_Side,OliveOil1L,95A,26.0,0.47,plane strain,68.491,67.855,0.636,24.44,22.61,9.29,7.33,0.524,0.531,3.18,28.6,1.38,0.791,2.74,9.8,8.8,1.48,0.66,0.67,13.4,3.47,0.515,1.367,"stress pass, pressure gradient over the height"
+OliveOil1L_Side,OliveOil1L,60A,3.61,0.47,plane stress,68.491,65.101,3.39,22.06,21.64,4.26,7.33,0.392,2.91,10.73,96.5,0.729,0.224,2.17,60.3,30.2,3.77,,,,,,,
+OliveOil1L_Side,OliveOil1L,80A,9.35,0.47,plane stress,68.491,66.738,1.752,23.45,22.45,6.76,7.33,0.444,1.488,6.53,58.8,0.98,0.382,2.87,30.7,15.2,2.35,,,,,,,
+OliveOil1L_Side,OliveOil1L,85A,12.0,0.47,plane stress,68.491,67.035,1.455,23.71,22.5,7.49,7.33,0.466,1.231,5.93,53.4,1.04,0.421,2.95,24.6,12.2,2.08,,,,,,,
+OliveOil1L_Side,OliveOil1L,95A,26.0,0.47,plane stress,68.491,67.697,0.794,24.32,22.53,9.14,7.33,0.52,0.665,4.31,38.8,1.27,0.58,3.07,11.8,9.4,1.49,,,,,,,
+Chartreuse700_Side,Chartreuse700,60A,3.61,0.47,plane strain,60.73,59.181,1.549,14.95,14.55,3.44,6.62,0.513,1.836,15.82,142.4,0.269,0.102,1.68,42.4,36.4,34.48,2.006,2.04,42.8,1.57,0.312,0.355,"stress pass, pressure gradient over the height"
+Chartreuse700_Side,Chartreuse700,80A,9.35,0.47,plane strain,60.73,59.974,0.756,15.38,14.86,3.99,6.62,0.52,0.885,9.95,89.5,0.339,0.166,2.06,20.1,17.3,33.49,,,,,,,
+Chartreuse700_Side,Chartreuse700,85A,12.0,0.47,plane strain,60.73,60.104,0.626,15.45,14.91,4.07,6.62,0.521,0.731,9.17,82.5,0.371,0.181,2.2,16.7,14.4,33.34,0.806,0.815,17.6,2.13,0.417,0.463,"stress pass, pressure gradient over the height"
+Chartreuse700_Side,Chartreuse700,95A,26.0,0.47,plane strain,60.73,60.38,0.35,15.64,15.01,4.39,6.62,0.529,0.407,6.29,56.6,0.54,0.265,2.75,9.6,8.3,32.69,0.45,0.456,10.3,2.69,0.466,0.536,"stress pass, pressure gradient over the height"
+Chartreuse700_Side,Chartreuse700,60A,3.61,0.47,plane stress,60.73,58.885,1.844,14.77,14.42,3.2,6.62,0.509,2.198,17.08,153.7,0.246,0.094,1.86,51.7,26.0,34.96,,,,,,,
+Chartreuse700_Side,Chartreuse700,80A,9.35,0.47,plane stress,60.73,59.809,0.921,15.31,14.79,3.94,6.62,0.521,1.08,10.79,97.1,0.322,0.152,2.21,23.7,11.6,33.51,,,,,,,
+Chartreuse700_Side,Chartreuse700,85A,12.0,0.47,plane stress,60.73,59.97,0.76,15.39,14.85,4.02,6.62,0.521,0.889,10.07,90.6,0.336,0.164,2.35,19.6,9.6,33.41,,,,,,,
+Chartreuse700_Side,Chartreuse700,95A,26.0,0.47,plane stress,60.73,60.304,0.426,15.59,14.98,4.3,6.62,0.527,0.496,7.31,65.8,0.469,0.228,2.92,11.3,5.5,32.87,,,,,,,
