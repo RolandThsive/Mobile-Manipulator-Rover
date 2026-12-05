@@ -4,7 +4,12 @@ A two-finger gripper for the rover's arm. Each finger is a four-bar linkage driv
 
 The gripper comes in two builds of the same design (Gripper V5.6, N20 motor): a 3D-printed **PETG Version** and an **Aluminum Version** with aluminium-sheet parts.
 
-![Render of the 4 Linkage Bar Gripper: the frame with its bearings (yellow), the gear arms, links and jaws (grey), and the TPU pads (black)](GripperV1_N20.png)
+<p align="center">
+  <img src="GripperV1_N20_PETG.png" alt="PETG Version: the frame plate with its pockets and bearings (yellow), the gear arms, links and jaws (grey), and the TPU pads (black)" width="49%">
+  <img src="GripperV1_N20_Aluminum.png" alt="Aluminum Version, same view: the flat frame plate with its bearings (yellow), the gear arms, links and jaws (grey), and the TPU pads (black)" width="49%">
+</p>
+
+<p align="center"><b>Left:</b> PETG Version &nbsp;·&nbsp; <b>Right:</b> Aluminum Version (same view and pose)</p>
 
 ## Results
 
@@ -18,7 +23,8 @@ The gripper comes in two builds of the same design (Gripper V5.6, N20 motor): a 
 ```text
 4 Linkage Bar Gripper/
 ├── README.md                          ← this guide
-├── GripperV1_N20.png                  ← the picture at the top of this guide
+├── GripperV1_N20_PETG.png             ← picture of the PETG Version (top of this guide)
+├── GripperV1_N20_Aluminum.png         ← picture of the Aluminum Version (top of this guide)
 ├── PETG Version/
 │   ├── Results_PETG.md                ← simulation results, PETG Version
 │   ├── Results_PETG_pictures/         ← the pictures used in Results_PETG.md
