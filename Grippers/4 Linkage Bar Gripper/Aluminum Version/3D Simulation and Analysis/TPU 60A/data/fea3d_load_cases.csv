@@ -1,0 +1,4 @@
+case,container,mass_kg,opening_mm,contact_point_from_palm_end_of_pad_mm,gear_angle_first_touch_deg,gear_angle_with_TPU60A_deg,grip_force_per_jaw_N,pad_normal_force_N,inplane_friction_per_pad_N,weight_friction_per_pad_N,friction_coefficient_needed,slips_with_mu_0p5,joint_A_force_N,link_force_N
+Can355_Side,Can355,0.394,66.07,34.07,54.399,53.123,17.24,16.94,3.22,1.932,0.222,False,52.57,60.63
+OliveOil1L_Side,OliveOil1L,1.495,74.5,3.23,68.491,65.746,30.8,30.03,6.83,7.33,0.334,False,46.34,66.36
+Chartreuse700_Side,Chartreuse700,1.349,82.0,34.33,60.73,59.241,20.44,19.87,4.79,6.617,0.411,False,55.5,67.52

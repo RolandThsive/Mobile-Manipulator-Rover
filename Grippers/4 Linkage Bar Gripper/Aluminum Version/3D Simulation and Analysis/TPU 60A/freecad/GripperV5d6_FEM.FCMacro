@@ -1,0 +1,546 @@
+# -*- coding: utf-8 -*-
+"""GripperV5d6_FEM.FCMacro - FreeCAD FEM (CalculiX) set-up of Gripper V5d6 (N20) parts, Aluminium Version, for the three side grips.
+
+It builds one FEM analysis per part, with the loads of LOAD_SHEET.md already applied:
+  * Jaw (right) with its TPU pad glued on (two materials). The container's force is pressed onto a rigid strip of
+    the pad face where the container touches it; the joint forces and moments at pins A and C go in through
+    rigid-body constraints on the bearing seats; three point supports (3-2-1) stop rigid-body motion and carry
+    less than 1 N, because the loads balance.
+  * Link_R, front and back: the joint-C force through a rigid-body constraint on hole C, hole B fixed.
+  * The four gear arms: the joint-A force through a rigid-body constraint on hole A, the hub held in x and y
+    (rigid-body constraint), the four M2 screw holes fixed.
+Material: aluminium 6061-T6, E 68900 MPa, Poisson 0.33; pad TPU 60A/80A/85A/95A, Poisson 0.47.
+Coordinates: the part STEP files in CAD/Step Files/Parts are already in the gripper frame, closed pose; every load is
+given in that frame (mm, N, N.mm). The back link uses Link_R.step moved 15 mm down (z 13 to 18).
+
+Needs FreeCAD 1.0 or newer (rigid-body constraint), Gmsh and CalculiX (both ship with the FreeCAD installers).
+Tested headless with the conda-forge FreeCAD 26.3.0 development build (16 Sep 2026), Gmsh and CalculiX 2.24:
+all 21 analyses (3 grips x jaw, 2 links, 4 gear arms) built, meshed and solved one at a time in about 20 minutes
+on 2 CPU cores (to solve: the jaw about 85 s, a gear arm about 70 s, a link 3 s). CalculiX's default solver needed
+about 5.1 GB of memory for the jaw and 2.9 GB for a gear arm. README.md compares the results with the report.
+
+How to use
+  1. Keep this file in '3D Simulation and Analysis/TPU <grade>/freecad', with '3D Simulation and Analysis' next to
+     the 'CAD' folder (as in 'Aluminum Version'), so it finds 'CAD/Step Files' three levels up; or set STEPS_DIR below.
+  2. Choose CASES, PARTS and PAD_GRADE below.
+  3. FreeCAD window: Macro > Macros... > select this file > Execute. The analyses appear in the model tree, meshed.
+     For each one: double-click its CalculiX solver > Write .inp file > Run CalculiX, then open the result.
+     Or set RUN = True: the macro solves them all and prints FreeCAD's peaks next to the report's (Report view).
+  4. Headless: freecadcmd GripperV5d6_FEM.FCMacro, with RUN = True (and SAVE_AS / RESULTS_CSV to keep results).
+"""
+import os, math, json, time
+import FreeCAD
+import Part
+import ObjectsFem
+from BOPTools import SplitAPI
+
+# ------------------------------------------------------------------ settings
+STEPS_DIR = ''                      # path to the repository's 'CAD/Step Files' folder (older copies: 'Steps'); empty: search near this macro
+CASES = ['Chartreuse700_Side']      # any of 'Can355_Side', 'OliveOil1L_Side', 'Chartreuse700_Side'
+PARTS = ['jaw', 'links', 'gear_arms']
+PAD_GRADE = '60A'                   # '60A', '80A', '85A' or '95A': pad modulus and contact-strip length (the forces
+                                    # stay those of the TPU 60A grip this macro was written for; other grades' differ by 1 to 8 %)
+MESH_MAX = 2.0                      # mm, largest element
+MESH_FINE = 0.6                     # mm, at the pin holes, screw holes and on the contact strip
+MESH_PAD = 1.2                      # mm, inside the TPU pad (its thin ribs set smaller elements anyway)
+MESH_NOW = True                     # True: mesh every analysis right away and tag its mesh groups (see tag_groups)
+RUN = False                         # True: also solve every analysis with CalculiX and print the peaks
+RETAG_OPEN_DOCUMENT = False         # True: build nothing; tag the mesh groups of every analysis in the open document
+                                    #       again (do this after re-meshing an analysis by hand)
+FAST_LOOKUP = True                  # True: FreeCAD takes the nodes of picked faces and solids from Gmsh's mesh groups
+                                    #       (see install_fast_lookup); False: FreeCAD's own geometric search
+SAVE_AS = ''                        # optional .FCStd path to save the document at the end
+RESULTS_CSV = ''                    # optional .csv path for the RUN = True results
+WORK_DIR = ''                       # optional folder for the CalculiX files; empty: a temporary folder
+
+ALU = dict(Name='Al6061T6', E='68900 MPa', nu='0.33', rho='2700 kg/m^3')
+TPU_E = {'60A': 3.61, '80A': 9.35, '85A': 12.0, '95A': 26.0}      # MPa, as in the report: data sheets (85A, 95A),
+                                                                   # Gent's Shore A relation (60A, 80A)
+TPU_NU, TPU_RHO = '0.47', '1210 kg/m^3'
+HOLE_GAP = 2.0                      # mm: the 'away from the holes' peak leaves out nodes this close to a held or loaded hole
+BOND_GAP = 1.0                      # mm: the jaw's 'away from the bond's edges' peak also leaves out nodes this close to the
+                                    # edges of the bond between pad and jaw (sharp corners whose peak depends on the mesh)
+
+DATA = json.loads(r'''{"geometry":{"A":[42.0528,-36.4932],"B":[20.856,-28.875],"C":[26.3715,-68.786],"O":[16.5,0.0]},"cases":{"Can355_Side":{"jaw":{"pad":{"point":[0.0,-123.293,23.266],"force":[16.796,-3.9,-1.932],"z":23.266,"pressure_gradient_a":0.177},"A":{"point":[42.053,-36.493,23.0],"force":[5.997,-51.743,-3.619],"moment":[50.847,-1.101,0.0]},"C":{"point":[26.372,-68.786,23.0],"force":[-22.794,55.644,5.551],"moment":[-40.782,-11.149,0.0]},"statics_FA":[6.186,-52.204,0.0],"statics_FC":[-22.982,56.104,-0.0],"balance_force":[-0.0006,0.0,0.0001],"balance_moment":[-0.467,-1.978,1.239],"pad_strips":{"60A":{"y_from":-129.43,"y_to":-116.73,"centroid":[0.0,-123.293],"H_N":17.24,"squeeze_mm":1.808,"squeeze_model":"3D, glued, mid-height","squeeze_2d_mm":1.719,"E_MPa":3.61},"80A":{"y_from":-126.67,"y_to":-118.22,"centroid":[0.0,-122.644],"H_N":17.64,"squeeze_mm":0.813,"squeeze_model":"2D section, plane strain","squeeze_2d_mm":0.813,"E_MPa":9.35},"85A":{"y_from":-126.25,"y_to":-118.76,"centroid":[0.0,-122.408],"H_N":17.72,"squeeze_mm":0.673,"squeeze_model":"2D section, plane strain","squeeze_2d_mm":0.673,"E_MPa":12.0},"95A":{"y_from":-124.64,"y_to":-119.96,"centroid":[0.0,-121.687],"H_N":17.92,"squeeze_mm":0.368,"squeeze_model":"2D section, plane strain","squeeze_2d_mm":0.368,"E_MPa":26.0}},"result":{"vm":3.077,"s1":2.749,"disp":0.0136,"vm_far":2.496,"s1_far":2.318,"vm_far_edge":2.496,"s1_far_edge":2.318,"vm_all":4.48,"s1_all":2.75,"note":"vm, s1 and the far values: aluminium nodes off the glue line, as the macro reads FreeCAD's result; vm_all, s1_all: the report's peaks over every jaw node, glue line included (aluminium elements only)"}},"links":{"Link_R_Front":{"C":{"point":[26.372,-68.786,30.5],"force":[4.46,-32.275,-2.966]},"B":{"point":[20.856,-28.875,30.5]},"reaction_B":[-4.456,32.275,2.966],"moment_B":[-118.385,-16.36,0.186],"result":{"vm":5.66,"s1":8.37,"disp":0.00673,"vm_far":2.542,"s1_far":2.665}},"Link_R_Back":{"C":{"point":[26.372,-68.786,15.5],"force":[3.84,-27.783,-2.966]},"B":{"point":[20.856,-28.875,15.5]},"reaction_B":[-3.836,27.784,2.966],"moment_B":[-118.385,-16.36,0.16],"result":{"vm":5.01,"s1":7.64,"disp":0.00672,"vm_far":2.388,"s1_far":2.533}}},"gear_arms":{"GearArm_R_Driven_Front":{"A":{"point":[42.053,-36.493,30.5],"force":[-0.503,30.072,2.0]},"hub":{"point":[16.5,0.0,30.5],"reaction":[2.003,-0.62,-0.0]},"screws":[[7.0,0.0],[16.5,-9.5],[16.5,9.5],[26.0,0.0]],"screw_reactions":[[-0.539,4.525,0.437],[-23.228,5.818,-2.331],[7.104,-1.336,0.319],[15.164,-38.459,-0.424]],"result":{"vm":4.03,"s1":3.24,"disp":0.00442,"vm_far":3.212,"s1_far":3.076}},"GearArm_R_Driven_Back":{"A":{"point":[42.053,-36.493,15.5],"force":[-1.064,22.473,2.0]},"hub":{"point":[16.5,0.0,15.5],"reaction":[1.565,-0.634,-0.0]},"screws":[[7.0,0.0],[16.5,-9.5],[16.5,9.5],[26.0,0.0]],"screw_reactions":[[-0.338,3.193,0.429],[-16.215,3.96,-2.369],[5.087,-0.957,0.37],[10.963,-28.036,-0.43]],"result":{"vm":4.33,"s1":3.58,"disp":0.00405,"vm_far":2.752,"s1_far":2.338}},"GearArm_L_Idler_Front":{"A":{"point":[-42.053,-36.493,30.5],"force":[0.503,30.072,2.0]},"hub":{"point":[-16.5,0.0,30.5],"reaction":[-2.038,-0.549,0.0]},"screws":[[-7.0,0.0],[-16.5,-9.5],[-16.5,9.5],[-26.0,0.0]],"screw_reactions":[[0.478,4.482,0.442],[23.132,5.966,-2.412],[-6.921,-1.367,0.346],[-15.154,-38.604,-0.377]],"result":{"vm":4.42,"s1":3.09,"disp":0.00442,"vm_far":3.067,"s1_far":3.065}},"GearArm_L_Idler_Back":{"A":{"point":[-42.053,-36.493,15.5],"force":[1.064,22.473,2.0]},"hub":{"point":[-16.5,0.0,15.5],"reaction":[-1.654,-0.646,-0.0]},"screws":[[-7.0,0.0],[-16.5,-9.5],[-16.5,9.5],[-26.0,0.0]],"screw_reactions":[[0.285,3.145,0.424],[16.098,4.026,-2.379],[-4.972,-1.018,0.33],[-10.821,-27.98,-0.376]],"result":{"vm":3.25,"s1":3.71,"disp":0.00403,"vm_far":2.729,"s1_far":2.325}}}},"OliveOil1L_Side":{"jaw":{"pad":{"point":[0.0,-92.446,23.865],"force":[29.222,-9.727,-7.33],"z":23.865,"pressure_gradient_a":0.577},"A":{"point":[42.053,-36.493,23.0],"force":[6.757,-45.199,-9.576],"moment":[128.779,-7.251,0.0]},"C":{"point":[26.372,-68.786,23.0],"force":[-35.947,54.923,16.899],"moment":[-5.127,11.69,0.0]},"statics_FA":[7.116,-45.795,0.0],"statics_FC":[-36.338,55.522,-0.0],"balance_force":[0.0328,-0.0024,-0.0077],"balance_moment":[-3.492,-13.539,7.033],"pad_strips":{"60A":{"y_from":-98.81,"y_to":-89.22,"centroid":[0.0,-92.446],"H_N":30.8,"squeeze_mm":3.379,"squeeze_model":"3D, glued, mid-height","squeeze_2d_mm":2.343,"E_MPa":3.61},"80A":{"y_from":-95.09,"y_to":-89.22,"centroid":[0.0,-91.276],"H_N":32.42,"squeeze_mm":1.163,"squeeze_model":"2D section, plane strain","squeeze_2d_mm":1.163,"E_MPa":9.35},"85A":{"y_from":-94.67,"y_to":-89.22,"centroid":[0.0,-91.04],"H_N":32.72,"squeeze_mm":0.957,"squeeze_model":"2D section, plane strain","squeeze_2d_mm":0.957,"E_MPa":12.0},"95A":{"y_from":-92.46,"y_to":-89.58,"centroid":[0.0,-90.706],"H_N":33.35,"squeeze_mm":0.504,"squeeze_model":"2D section, plane strain","squeeze_2d_mm":0.504,"E_MPa":26.0}},"result":{"vm":4.234,"s1":3.735,"disp":0.00962,"vm_far":3.035,"s1_far":2.974,"vm_far_edge":3.035,"s1_far_edge":2.974,"vm_all":11.95,"s1_all":6.03,"note":"vm, s1 and the far values: aluminium nodes off the glue line, as the macro reads FreeCAD's result; vm_all, s1_all: the report's peaks over every jaw node, glue line included (aluminium elements only)"}},"links":{"Link_R_Front":{"C":{"point":[26.372,-68.786,30.5],"force":[4.012,-29.034,-9.245]},"B":{"point":[20.856,-28.875,30.5]},"reaction_B":[-4.008,29.034,9.245],"moment_B":[-368.988,-50.992,0.167],"result":{"vm":15.24,"s1":22.64,"disp":0.02088,"vm_far":6.544,"s1_far":6.979}},"Link_R_Back":{"C":{"point":[26.372,-68.786,15.5],"force":[5.071,-36.698,-9.245]},"B":{"point":[20.856,-28.875,15.5]},"reaction_B":[-5.066,36.698,9.245],"moment_B":[-368.988,-50.992,0.211],"result":{"vm":14.14,"s1":21.6,"disp":0.02089,"vm_far":6.469,"s1_far":6.985}}},"gear_arms":{"GearArm_R_Driven_Front":{"A":{"point":[42.053,-36.493,30.5],"force":[3.718,33.126,5.58]},"hub":{"point":[16.5,0.0,30.5],"reaction":[1.662,0.267,0.0]},"screws":[[7.0,0.0],[16.5,-9.5],[16.5,9.5],[26.0,0.0]],"screw_reactions":[[-0.865,6.182,1.236],[-33.418,9.404,-6.63],[8.98,-1.57,0.972],[19.922,-47.409,-1.157]],"result":{"vm":6.38,"s1":7.24,"disp":0.0108,"vm_far":6.14,"s1_far":5.972}},"GearArm_R_Driven_Back":{"A":{"point":[42.053,-36.493,15.5],"force":[-0.887,13.132,5.58]},"hub":{"point":[16.5,0.0,15.5],"reaction":[0.929,-0.472,0.0]},"screws":[[7.0,0.0],[16.5,-9.5],[16.5,9.5],[26.0,0.0]],"screw_reactions":[[-0.186,1.846,1.181],[-9.079,2.276,-6.635],[2.967,-0.569,0.977],[6.255,-16.214,-1.104]],"result":{"vm":4.99,"s1":7.11,"disp":0.01024,"vm_far":4.089,"s1_far":3.666}},"GearArm_L_Idler_Front":{"A":{"point":[-42.053,-36.493,30.5],"force":[-3.718,33.126,5.58]},"hub":{"point":[-16.5,0.0,30.5],"reaction":[-1.794,0.242,0.0]},"screws":[[-7.0,0.0],[-16.5,-9.5],[-16.5,9.5],[-26.0,0.0]],"screw_reactions":[[0.773,6.151,1.224],[33.385,9.627,-6.682],[-8.852,-1.654,0.948],[-19.794,-47.492,-1.071]],"result":{"vm":6.94,"s1":6.6,"disp":0.01079,"vm_far":6.004,"s1_far":5.922}},"GearArm_L_Idler_Back":{"A":{"point":[-42.053,-36.493,15.5],"force":[0.887,13.132,5.58]},"hub":{"point":[-16.5,0.0,15.5],"reaction":[-1.105,-0.528,0.0]},"screws":[[-7.0,0.0],[-16.5,-9.5],[-16.5,9.5],[-26.0,0.0]],"screw_reactions":[[0.137,1.75,1.177],[8.956,2.289,-6.658],[-2.821,-0.612,0.955],[-6.054,-16.031,-1.054]],"result":{"vm":4.9,"s1":7.86,"disp":0.01022,"vm_far":4.114,"s1_far":3.602}}}},"Chartreuse700_Side":{"jaw":{"pad":{"point":[0.0,-123.55,23.822],"force":[19.654,-5.6,-6.617],"z":23.822,"pressure_gradient_a":0.548},"A":{"point":[42.053,-36.493,23.0],"force":[11.284,-53.778,-13.182],"moment":[180.677,-12.216,0.0]},"C":{"point":[26.372,-68.786,23.0],"force":[-30.935,59.377,19.798],"moment":[-123.982,-43.374,0.0]},"statics_FA":[11.544,-54.281,0.0],"statics_FC":[-31.197,59.881,-0.0],"balance_force":[0.0027,-0.0008,-0.0009],"balance_moment":[-1.969,-7.24,2.595],"pad_strips":{"60A":{"y_from":-131.53,"y_to":-115.95,"centroid":[0.0,-123.55],"H_N":20.44,"squeeze_mm":1.884,"squeeze_model":"3D, glued, mid-height","squeeze_2d_mm":1.763,"E_MPa":3.61},"80A":{"y_from":-127.09,"y_to":-117.32,"centroid":[0.0,-122.675],"H_N":21.0,"squeeze_mm":0.846,"squeeze_model":"2D section, plane strain","squeeze_2d_mm":0.846,"E_MPa":9.35},"85A":{"y_from":-126.73,"y_to":-117.74,"centroid":[0.0,-122.518],"H_N":21.09,"squeeze_mm":0.7,"squeeze_model":"2D section, plane strain","squeeze_2d_mm":0.7,"E_MPa":12.0},"95A":{"y_from":-125.41,"y_to":-119.3,"centroid":[0.0,-121.858],"H_N":21.34,"squeeze_mm":0.39,"squeeze_model":"2D section, plane strain","squeeze_2d_mm":0.39,"E_MPa":26.0}},"result":{"vm":5.699,"s1":5.285,"disp":0.0221,"vm_far":4.447,"s1_far":3.92,"vm_far_edge":4.447,"s1_far_edge":3.92,"vm_all":5.7,"s1_all":5.29,"note":"vm, s1 and the far values: aluminium nodes off the glue line, as the macro reads FreeCAD's result; vm_all, s1_all: the report's peaks over every jaw node, glue line included (aluminium elements only)"}},"links":{"Link_R_Front":{"C":{"point":[26.372,-68.786,30.5],"force":[5.55,-40.164,-10.507]},"B":{"point":[20.856,-28.875,30.5]},"reaction_B":[-5.545,40.165,10.507],"moment_B":[-419.349,-57.952,0.231],"result":{"vm":17.56,"s1":26.07,"disp":0.02374,"vm_far":7.582,"s1_far":8.069}},"Link_R_Back":{"C":{"point":[26.372,-68.786,15.5],"force":[3.693,-26.721,-10.507]},"B":{"point":[20.856,-28.875,15.5]},"reaction_B":[-3.689,26.721,10.507],"moment_B":[-419.349,-57.952,0.154],"result":{"vm":15.63,"s1":23.88,"disp":0.02372,"vm_far":7.059,"s1_far":7.664}}},"gear_arms":{"GearArm_R_Driven_Front":{"A":{"point":[42.053,-36.493,30.5],"force":[0.513,40.895,7.199]},"hub":{"point":[16.5,0.0,30.5],"reaction":[2.399,-0.399,-0.0]},"screws":[[7.0,0.0],[16.5,-9.5],[16.5,9.5],[26.0,0.0]],"screw_reactions":[[-0.835,6.485,1.594],[-33.628,8.646,-8.567],[9.905,-1.798,1.263],[21.646,-53.83,-1.489]],"result":{"vm":7.48,"s1":8.73,"disp":0.01365,"vm_far":7.038,"s1_far":6.775}},"GearArm_R_Driven_Back":{"A":{"point":[42.053,-36.493,15.5],"force":[-4.064,14.486,7.199]},"hub":{"point":[16.5,0.0,15.5],"reaction":[1.3,-1.094,0.0]},"screws":[[7.0,0.0],[16.5,-9.5],[16.5,9.5],[26.0,0.0]],"screw_reactions":[[-0.034,1.189,1.523],[-4.262,0.319,-8.563],[2.417,-0.533,1.254],[4.644,-14.366,-1.412]],"result":{"vm":5.75,"s1":8.58,"disp":0.01316,"vm_far":4.702,"s1_far":3.915}},"GearArm_L_Idler_Front":{"A":{"point":[-42.053,-36.493,30.5],"force":[-0.513,40.895,7.199]},"hub":{"point":[-16.5,0.0,30.5],"reaction":[-2.577,-0.447,0.0]},"screws":[[-7.0,0.0],[-16.5,-9.5],[-16.5,9.5],[-26.0,0.0]],"screw_reactions":[[0.735,6.458,1.575],[33.609,8.896,-8.611],[-9.795,-1.903,1.219],[-21.46,-53.9,-1.382]],"result":{"vm":8.21,"s1":7.99,"disp":0.01363,"vm_far":6.881,"s1_far":6.721}},"GearArm_L_Idler_Back":{"A":{"point":[-42.053,-36.493,15.5],"force":[4.064,14.486,7.199]},"hub":{"point":[-16.5,0.0,15.5],"reaction":[-1.528,-1.172,0.0]},"screws":[[-7.0,0.0],[-16.5,-9.5],[-16.5,9.5],[-26.0,0.0]],"screw_reactions":[[-0.012,1.065,1.518],[4.124,0.304,-8.596],[-2.25,-0.576,1.238],[-4.398,-14.108,-1.358]],"result":{"vm":6.0,"s1":9.58,"disp":0.01314,"vm_far":4.786,"s1_far":3.833}}}}},"jaw_bond_edge":[[14.2,-91.47,18.5],[14.2,-91.47,18.67],[14.2,-91.47,18.83],[14.2,-91.47,19.0],[14.2,-91.47,19.17],[14.2,-91.47,19.33],[14.2,-91.47,19.5],[14.2,-91.47,19.7],[14.2,-91.47,19.9],[14.2,-91.47,20.1],[14.2,-91.47,20.3],[14.2,-91.47,20.5],[14.2,-91.47,20.67],[14.2,-91.47,20.83],[14.2,-91.47,21.0],[14.2,-91.47,21.17],[14.2,-91.47,21.33],[14.2,-91.47,21.5],[14.2,-91.47,21.7],[14.2,-91.47,21.9],[14.2,-91.47,22.1],[14.2,-91.47,22.3],[14.2,-91.47,22.5],[14.2,-91.47,22.7],[14.2,-91.47,22.9],[14.2,-91.47,23.1],[14.2,-91.47,23.3],[14.2,-91.47,23.5],[14.2,-91.47,23.7],[14.2,-91.47,23.9],[14.2,-91.47,24.1],[14.2,-91.47,24.3],[14.2,-91.47,24.5],[14.2,-91.47,24.7],[14.2,-91.47,24.9],[14.2,-91.47,25.1],[14.2,-91.47,25.3],[14.2,-91.47,25.5],[14.2,-91.47,25.7],[14.2,-91.47,25.9],[14.2,-91.47,26.1],[14.2,-91.47,26.3],[14.2,-91.47,26.5],[14.2,-91.47,26.67],[14.2,-91.47,26.83],[14.2,-91.47,27.0],[14.2,-91.47,27.17],[14.2,-91.47,27.33],[14.2,-91.47,27.5],[14.37,-91.54,18.5],[14.37,-91.54,27.5],[14.54,-91.62,18.5],[14.54,-91.62,27.5],[14.71,-91.69,18.5],[14.71,-91.69,27.5],[14.88,-91.76,18.5],[14.88,-91.76,27.5],[15.05,-91.83,18.5],[15.05,-91.83,27.5],[15.21,-91.9,18.5],[15.21,-91.9,27.5],[15.38,-91.97,18.5],[15.38,-91.97,27.5],[15.55,-92.04,18.5],[15.55,-92.04,27.5],[15.72,-92.12,18.5],[15.72,-92.12,27.5],[15.89,-92.19,18.5],[15.89,-92.19,27.5],[16.06,-92.26,18.5],[16.06,-92.26,27.5],[16.23,-92.33,18.5],[16.23,-92.33,27.5],[16.39,-92.4,18.5],[16.39,-92.4,27.5],[16.56,-92.48,18.5],[16.56,-92.48,27.5],[16.73,-92.55,18.5],[16.73,-92.55,27.5],[16.9,-92.62,18.5],[16.9,-92.62,27.5],[17.07,-92.69,18.5],[17.07,-92.69,27.5],[17.24,-92.76,18.5],[17.24,-92.76,27.5],[17.4,-92.83,18.5],[17.4,-92.83,27.5],[17.57,-92.9,18.5],[17.57,-92.9,27.5],[17.74,-92.98,18.5],[17.74,-92.98,27.5],[17.91,-93.05,18.5],[17.91,-93.05,27.5],[18.08,-93.12,18.5],[18.08,-93.12,27.5],[18.24,-93.19,18.5],[18.24,-93.19,27.5],[18.41,-93.26,18.5],[18.41,-93.26,27.5],[18.58,-93.33,18.5],[18.58,-93.33,27.5],[18.75,-93.4,18.5],[18.75,-93.4,27.5],[18.92,-93.48,18.5],[18.92,-93.48,27.5],[19.09,-93.55,18.5],[19.09,-93.55,27.5],[19.26,-93.62,18.5],[19.26,-93.62,27.5],[19.42,-93.69,18.5],[19.42,-93.69,27.5],[19.59,-93.76,18.5],[19.59,-93.76,27.5],[19.76,-93.83,18.5],[19.76,-93.83,27.5],[19.93,-93.9,18.5],[19.93,-93.9,27.5],[20.1,-93.98,18.5],[20.1,-93.98,27.5],[20.27,-94.05,18.5],[20.27,-94.05,27.5],[20.43,-94.12,18.5],[20.43,-94.12,27.5],[20.6,-94.19,18.5],[20.6,-94.19,27.5],[20.77,-94.26,18.5],[20.77,-94.26,27.5],[20.94,-94.34,18.5],[20.94,-94.34,27.5],[21.11,-94.41,18.5],[21.11,-94.41,27.5],[21.28,-94.48,18.5],[21.28,-94.48,27.5],[21.44,-94.55,18.5],[21.44,-94.55,27.5],[21.61,-94.62,18.5],[21.61,-94.62,27.5],[21.78,-94.69,18.5],[21.78,-94.69,27.5],[21.95,-94.76,18.5],[21.95,-94.76,27.5],[22.12,-94.84,18.5],[22.12,-94.84,27.5],[22.29,-94.91,18.5],[22.29,-94.91,27.5],[22.46,-94.98,18.5],[22.46,-94.98,27.5],[22.62,-95.05,18.5],[22.62,-95.05,27.5],[22.79,-95.12,18.5],[22.79,-95.12,27.5],[22.96,-95.19,18.5],[22.96,-95.19,27.5],[23.13,-95.26,18.5],[23.13,-95.26,27.5],[23.3,-95.34,18.5],[23.3,-95.34,27.5],[23.47,-95.41,18.5],[23.47,-95.41,27.5],[23.64,-95.48,18.5],[23.64,-95.48,27.5],[23.8,-95.55,18.5],[23.8,-95.55,27.5],[23.97,-95.62,18.5],[23.97,-95.62,27.5],[24.14,-95.69,18.5],[24.14,-95.69,27.5],[24.31,-95.76,18.5],[24.31,-95.76,27.5],[24.48,-95.84,18.5],[24.48,-95.84,27.5],[24.64,-95.91,18.5],[24.64,-95.91,27.5],[24.81,-95.98,18.5],[24.81,-95.98,27.5],[24.98,-96.05,18.5],[24.98,-96.05,27.5],[25.15,-96.12,18.5],[25.15,-96.12,27.5],[25.32,-96.2,18.5],[25.32,-96.2,27.5],[25.49,-96.27,18.5],[25.49,-96.27,27.5],[25.66,-96.34,18.5],[25.66,-96.34,27.5],[25.82,-96.41,18.5],[25.82,-96.41,27.5],[25.99,-96.48,18.5],[25.99,-96.48,27.5],[26.16,-96.55,18.5],[26.16,-96.55,27.5],[26.33,-96.62,18.5],[26.33,-96.62,27.5],[26.5,-96.7,18.5],[26.5,-96.7,27.5],[26.67,-96.77,18.5],[26.67,-96.77,27.5],[26.83,-96.84,18.5],[26.83,-96.84,27.5],[27.0,-96.91,18.5],[27.0,-96.91,27.5],[27.17,-96.98,18.5],[27.17,-96.98,27.5],[27.34,-97.05,18.5],[27.34,-97.05,18.7],[27.34,-97.05,18.9],[27.34,-97.05,19.1],[27.34,-97.05,19.3],[27.34,-97.05,19.5],[27.34,-97.05,19.7],[27.34,-97.05,19.9],[27.34,-97.05,20.1],[27.34,-97.05,20.3],[27.34,-97.05,20.5],[27.34,-97.05,20.67],[27.34,-97.05,20.83],[27.34,-97.05,21.0],[27.34,-97.05,21.17],[27.34,-97.05,21.33],[27.34,-97.05,21.5],[27.34,-97.05,21.7],[27.34,-97.05,21.9],[27.34,-97.05,22.1],[27.34,-97.05,22.3],[27.34,-97.05,22.5],[27.34,-97.05,22.7],[27.34,-97.05,22.9],[27.34,-97.05,23.1],[27.34,-97.05,23.3],[27.34,-97.05,23.5],[27.34,-97.05,23.7],[27.34,-97.05,23.9],[27.34,-97.05,24.1],[27.34,-97.05,24.3],[27.34,-97.05,24.5],[27.34,-97.05,24.7],[27.34,-97.05,24.9],[27.34,-97.05,25.1],[27.34,-97.05,25.3],[27.34,-97.05,25.5],[27.34,-97.05,25.7],[27.34,-97.05,25.9],[27.34,-97.05,26.1],[27.34,-97.05,26.3],[27.34,-97.05,26.5],[27.34,-97.05,26.7],[27.34,-97.05,26.9],[27.34,-97.05,27.1],[27.34,-97.05,27.3],[27.34,-97.05,27.5]],"grade":"60A"}''')
+
+# ------------------------------------------------------------------ geometry helpers
+def steps_dir():
+    if STEPS_DIR:
+        return STEPS_DIR
+    here = os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd()
+    for up in ('', '..', os.path.join('..', '..'), os.path.join('..', '..', '..')):
+        for name in (os.path.join('CAD', 'Step Files'), 'Step Files', 'Steps'):
+            cand = os.path.normpath(os.path.join(here, up, name))
+            if os.path.isdir(os.path.join(cand, 'Parts')):
+                return cand
+    raise RuntimeError("STEP folder not found (a 'CAD/Step Files' or 'Steps' folder with 'Parts' in it): set STEPS_DIR at the top of the macro")
+
+
+def read_solid(rel):
+    sh = Part.read(os.path.join(steps_dir(), 'Parts', rel))
+    if not sh.Solids:
+        raise RuntimeError('no solid in ' + rel)
+    return sh.Solids[0]
+
+
+def cyl_faces(shape, cx, cy, r, zlo=-1e9, zhi=1e9, tol=0.05):
+    """Names of the z-axis cylindrical faces of radius r centred on (cx, cy), inside zlo..zhi."""
+    out = []
+    for i, f in enumerate(shape.Faces):
+        s = f.Surface
+        if s.TypeId != 'Part::GeomCylinder' or abs(abs(s.Axis.z) - 1.0) > 1e-6:
+            continue
+        if abs(s.Radius - r) > tol or math.hypot(s.Center.x - cx, s.Center.y - cy) > tol:
+            continue
+        b = f.BoundBox
+        if b.ZMin >= zlo - tol and b.ZMax <= zhi + tol:
+            out.append('Face%d' % (i + 1))
+    return out
+
+
+def faces_vertices(shape, names):
+    pts = []
+    for n in names:
+        pts += [v.Point for v in shape.Faces[int(n[4:]) - 1].Vertexes]
+    return pts
+
+
+def vec(p):
+    return FreeCAD.Vector(float(p[0]), float(p[1]), float(p[2]))
+
+
+def add_feature(doc, name, shape):
+    obj = doc.addObject('Part::Feature', name); obj.Shape = shape
+    return obj
+
+
+# ------------------------------------------------------------------ FEM helpers
+def material(doc, an, name, E, nu, rho, refs=None):
+    m = ObjectsFem.makeMaterialSolid(doc, name)
+    mat = m.Material
+    mat['Name'] = name; mat['YoungsModulus'] = E; mat['PoissonRatio'] = nu; mat['Density'] = rho
+    m.Material = mat
+    if refs:
+        m.References = refs
+    an.addObject(m)
+    return m
+
+
+def rigid_body(doc, an, name, obj, faces, node, force=None, moment=None, fix_t=(), fix_r=(), free_r=('z',)):
+    """Rigid-body constraint on 'faces' tied to a reference node at 'node'. force/moment: loads on the node (N, N.mm);
+    fix_t / fix_r: axes held at zero; every other degree of freedom is free."""
+    rb = ObjectsFem.makeConstraintRigidBody(doc, name)
+    rb.References = [(obj, tuple(faces))]
+    rb.ReferenceNode = vec(node)
+    for k, ax in enumerate('XYZ'):
+        if ax.lower() in fix_t:
+            setattr(rb, 'TranslationalMode' + ax, 'Constraint')
+        elif force is not None:
+            setattr(rb, 'TranslationalMode' + ax, 'Load'); setattr(rb, 'Force' + ax, '%.5f N' % force[k])
+        if ax.lower() in fix_r:
+            setattr(rb, 'RotationalMode' + ax, 'Constraint')
+        elif moment is not None and ax.lower() not in free_r:
+            setattr(rb, 'RotationalMode' + ax, 'Load'); setattr(rb, 'Moment' + ax, '%.4f N*mm' % moment[k])
+    an.addObject(rb)
+    return rb
+
+
+def fixed(doc, an, name, obj, faces):
+    c = ObjectsFem.makeConstraintFixed(doc, name); c.References = [(obj, tuple(faces))]; an.addObject(c)
+    return c
+
+
+def point_support(doc, an, name, obj, vertex, axes):
+    d = ObjectsFem.makeConstraintDisplacement(doc, name)
+    d.References = [(obj, vertex)]
+    for ax in 'xyz':
+        if ax in axes:
+            setattr(d, ax + 'Free', False); setattr(d, ax + 'Displacement', 0.0)
+    an.addObject(d)
+    return d
+
+
+def mesh(doc, an, name, obj, regions):
+    m = ObjectsFem.makeMeshGmsh(doc, name)
+    m.Shape = obj; m.ElementOrder = '2nd'
+    if hasattr(m, 'SecondOrderLinear'):
+        m.SecondOrderLinear = True      # mid-side nodes on straight lines: curved mid-side nodes on small
+                                        # round features give CalculiX 'nonpositive jacobian' errors
+    m.CharacteristicLengthMax = '%g mm' % MESH_MAX; m.CharacteristicLengthMin = '0.1 mm'
+    an.addObject(m)
+    for k, (size, refs) in enumerate(regions):
+        r = ObjectsFem.makeMeshRegion(doc, m, size, name + '_Region%d' % (k + 1))
+        r.References = refs
+    return m
+
+
+def solver(doc, an):
+    s = ObjectsFem.makeSolverCalculiXCcxTools(doc, 'CalculiX_' + an.Name)
+    s.AnalysisType = 'static'
+    an.addObject(s)
+    return s
+
+
+# ------------------------------------------------------------------ the parts
+def build_jaw(doc, case):
+    d = DATA['cases'][case]['jaw']; strip = d['pad_strips'][PAD_GRADE]
+    jaw = read_solid('Finger Parts/Jaw.step'); pad = read_solid('Finger Parts/TPU_Pad_Dome_R.step')
+    # cut the pad at the two ends of the contact strip, so the strip is a face of its own, then glue pad and jaw
+    # (a strip end at the pad's own end needs no cut: the soft grades' contact with the oil bottle runs to the pad's end)
+    ys = [y for y in (strip['y_from'], strip['y_to']) if pad.BoundBox.YMin + 0.05 < y < pad.BoundBox.YMax - 0.05]
+    planes = [Part.makePlane(80, 40, FreeCAD.Vector(-20, y, 50), FreeCAD.Vector(0, 1, 0), FreeCAD.Vector(1, 0, 0)) for y in ys]
+    pad_cut = SplitAPI.slice(pad, planes, 'CompSolid', 0.0) if planes else pad
+    body = SplitAPI.booleanFragments([jaw, pad_cut], 'CompSolid', 0.01)
+    obj = add_feature(doc, 'JawPad_%s' % case, body)
+    sh = obj.Shape
+    jaw_ids = [i for i, s in enumerate(sh.Solids) if s.Volume > 10000.0]
+    pad_ids = [i for i, s in enumerate(sh.Solids) if i not in jaw_ids and s.Volume > 1e-6]
+    an = ObjectsFem.makeAnalysis(doc, 'Jaw_%s' % case)
+    # The aluminium gets no reference shape, so it takes every element that is not TPU. Referencing the jaw solid instead would
+    # make FreeCAD test every mesh node against the jaw's geometry one by one, which takes tens of minutes.
+    alu = material(doc, an, 'Al6061_jaw_' + case, ALU['E'], ALU['nu'], ALU['rho'])
+    tpu = material(doc, an, 'TPU%s_pad_%s' % (PAD_GRADE, case), '%g MPa' % TPU_E[PAD_GRADE], TPU_NU, TPU_RHO,
+                   [(obj, tuple('Solid%d' % (i + 1) for i in pad_ids))])
+    A, C = DATA['geometry']['A'], DATA['geometry']['C']
+    fA = cyl_faces(sh, A[0], A[1], 5.5, 18.5, 27.5); fC = cyl_faces(sh, C[0], C[1], 4.5, 18.5, 27.5)
+    # contact strip: the face x = 0 of the pad between the two cuts
+    fS = []
+    for i, f in enumerate(sh.Faces):
+        b = f.BoundBox
+        if f.Surface.TypeId == 'Part::GeomPlane' and abs(b.XMin) < 1e-3 and abs(b.XMax) < 1e-3 \
+                and b.YMin > strip['y_from'] - 0.01 and b.YMax < strip['y_to'] + 0.01:
+            fS.append('Face%d' % (i + 1))
+    if len(fA) != 2 or len(fC) != 2 or not fS:
+        raise RuntimeError('jaw faces not found: A %s C %s strip %s' % (fA, fC, fS))
+    rigid_body(doc, an, 'PinA_%s' % case, obj, fA, d['A']['point'], d['A']['force'], d['A']['moment'])
+    rigid_body(doc, an, 'PinC_%s' % case, obj, fC, d['C']['point'], d['C']['force'], d['C']['moment'])
+    rigid_body(doc, an, 'Container_%s' % case, obj, fS, strip['centroid'] + [d['pad'].get('z', 23.0)], d['pad']['force'], None, free_r=('x', 'y', 'z'))
+    # 3-2-1 point supports on jaw corners away from every loaded face (they carry almost nothing: the loads balance)
+    busy = faces_vertices(sh, fA + fC + fS)
+    jaw_solid = sh.Solids[jaw_ids[0]]
+    def pick(target):
+        best = None
+        for i, v in enumerate(sh.Vertexes):
+            if not any(v.Point.isEqual(q, 1e-6) for q in (w.Point for w in jaw_solid.Vertexes)):
+                continue
+            if any(v.Point.isEqual(q, 1e-6) for q in busy):
+                continue
+            dist = (v.Point - FreeCAD.Vector(*target)).Length
+            if best is None or dist < best[0]:
+                best = (dist, 'Vertex%d' % (i + 1))
+        return best[1]
+    point_support(doc, an, 'Support_xyz_%s' % case, obj, pick((A[0] + 8.0, A[1], 18.5)), 'xyz')
+    point_support(doc, an, 'Support_xz_%s' % case, obj, pick((C[0] - 6.0, C[1], 18.5)), 'xz')
+    point_support(doc, an, 'Support_z_%s' % case, obj, pick((8.0, -143.0, 27.5)), 'z')
+    m = mesh(doc, an, 'Mesh_Jaw_%s' % case, obj,
+             [(MESH_PAD, [(obj, tuple('Solid%d' % (i + 1) for i in pad_ids))]), (MESH_FINE, [(obj, tuple(fA + fC + fS))])])
+    # mesh groups named after the two materials: FreeCAD's writer then takes each material's elements from them
+    # (FreeCAD 1.0 makes mesh groups only for these objects; see tag_groups for newer versions)
+    for mat, ids in ((alu, [i for i in range(len(sh.Solids)) if i not in pad_ids]), (tpu, pad_ids)):
+        g = ObjectsFem.makeMeshGroup(doc, m, False, mat.Name + '_elements')
+        g.References = [(obj, tuple('Solid%d' % (i + 1) for i in ids))]
+    s = solver(doc, an)
+    return dict(analysis=an, mesh=m, solver=s, obj=obj, part='jaw', case=case, pad_ids=pad_ids, jaw_ids=jaw_ids, strip_faces=fS, pin_faces=fA + fC,
+                materials=(alu.Name, tpu.Name), holes=[(A, 5.5), (C, 4.5)],
+                reference=d['result'], strip=strip)
+
+
+def build_link(doc, case, which):
+    d = DATA['cases'][case]['links'][which]
+    sh = read_solid('Finger Parts/Link_R.step')
+    dz = 0.0 if which == 'Link_R_Front' else -15.0
+    if dz:
+        sh = sh.copy(); sh.translate(FreeCAD.Vector(0, 0, dz))
+    obj = add_feature(doc, 'Shape_%s_%s' % (which, case), sh)
+    an = ObjectsFem.makeAnalysis(doc, '%s_%s' % (which, case))
+    material(doc, an, 'Al6061_%s_%s' % (which, case), ALU['E'], ALU['nu'], ALU['rho'])
+    B, C = DATA['geometry']['B'], DATA['geometry']['C']
+    zlo, zhi = (28.0, 33.0) if dz == 0 else (13.0, 18.0)
+    fC = cyl_faces(obj.Shape, C[0], C[1], 2.0, zlo, zhi); fB = cyl_faces(obj.Shape, B[0], B[1], 2.5, zlo, zhi)
+    if not fC or not fB:
+        raise RuntimeError('link holes not found')
+    rigid_body(doc, an, 'PinC_%s_%s' % (which, case), obj, fC, d['C']['point'], d['C']['force'], None, free_r=('x', 'y', 'z'))
+    fixed(doc, an, 'PivotB_%s_%s' % (which, case), obj, fB)
+    m = mesh(doc, an, 'Mesh_%s_%s' % (which, case), obj, [(MESH_FINE, [(obj, tuple(fC + fB))])])
+    s = solver(doc, an)
+    return dict(analysis=an, mesh=m, solver=s, obj=obj, part=which, case=case, reference=d['result'], holes=[(B, 2.5), (C, 2.0)])
+
+
+ARM_FILES = {'GearArm_R_Driven_Front': 'DriveTrain Parts/GearArm_R_Driven_Front.step', 'GearArm_R_Driven_Back': 'DriveTrain Parts/GearArm_R_Driven_Back.step',
+             'GearArm_L_Idler_Front': 'DriveTrain Parts/GearArm_L_Idler_Front.step', 'GearArm_L_Idler_Back': 'DriveTrain Parts/GearArm_L_Idler_Back.step'}
+
+
+def build_arm(doc, case, which):
+    d = DATA['cases'][case]['gear_arms'][which]
+    obj = add_feature(doc, 'Shape_%s_%s' % (which, case), read_solid(ARM_FILES[which]))
+    sh = obj.Shape
+    an = ObjectsFem.makeAnalysis(doc, '%s_%s' % (which, case))
+    material(doc, an, 'Al6061_%s_%s' % (which, case), ALU['E'], ALU['nu'], ALU['rho'])
+    zlo, zhi = (28.0, 33.0) if 'Front' in which else (13.0, 18.0)
+    Ap, Hp = d['A']['point'], d['hub']['point']
+    fA = cyl_faces(sh, Ap[0], Ap[1], 2.0, zlo, zhi); fH = cyl_faces(sh, Hp[0], Hp[1], 3.0, zlo, zhi)
+    fS = []
+    for sx, sy in d['screws']:
+        fS += cyl_faces(sh, sx, sy, 1.2, zlo, zhi) + cyl_faces(sh, sx, sy, 2.2, zlo, zhi)
+    if not fA or not fH or len(fS) < 4:
+        raise RuntimeError('gear-arm faces not found: A %s hub %s screws %s' % (fA, fH, fS))
+    rigid_body(doc, an, 'PinA_%s_%s' % (which, case), obj, fA, Ap, d['A']['force'], None, free_r=('x', 'y', 'z'))
+    rigid_body(doc, an, 'Hub_%s_%s' % (which, case), obj, fH, Hp, None, None, fix_t=('x', 'y'), free_r=('x', 'y', 'z'))
+    fixed(doc, an, 'Screws_%s_%s' % (which, case), obj, fS)
+    m = mesh(doc, an, 'Mesh_%s_%s' % (which, case), obj, [(MESH_FINE, [(obj, tuple(fA + fH + fS))])])
+    s = solver(doc, an)
+    return dict(analysis=an, mesh=m, solver=s, obj=obj, part=which, case=case, reference=d['result'],
+                holes=[(Ap[:2], 2.0), (Hp[:2], 3.0)] + [((sx, sy), 2.2) for sx, sy in d['screws']])
+
+
+# ------------------------------------------------------------------ mesh, solve, report
+def group_nodes(fm, names, prefix=None):
+    """Nodes of the mesh groups Gmsh made for the named sub-shapes ('Solid2', 'Face17', ...), or of the volume groups
+    whose name starts with prefix: no geometric search. Empty if there are no such groups."""
+    names, nodes = set(names), set()
+    for g in fm.Groups:
+        n = fm.getGroupName(g)
+        if n in names or (prefix and n.startswith(prefix) and fm.getGroupElementType(g) == 'Volume'):
+            for e in fm.getGroupElements(g):
+                nodes.update(fm.getElementNodes(e))
+    return nodes
+
+
+def log(text):
+    FreeCAD.Console.PrintMessage(text + '\n')
+
+
+def tag_groups(analysis):
+    """Give FreeCAD's CalculiX writer mesh groups to read the elements of each material and the nodes of each support
+    and load from; without them it tests mesh nodes against the geometry one by one, which takes many minutes for the
+    pad. Newer FreeCAD (1.1 and later) makes a mesh group for every sub-shape ('Solid2', 'Face17', ...): the groups
+    named '<material>_elements' (volumes) and '<constraint>_nodes' (nodes) are built from those. FreeCAD 1.0 makes
+    only the groups of the mesh-group objects, so there the jaw's '<material>_elements' groups come from Gmsh and the
+    supports' nodes are searched as usual (fast). A new mesh drops these groups: run this again after re-meshing
+    (RETAG_OPEN_DOCUMENT = True). Returns 'tagged', 'mesh groups' (FreeCAD 1.0) or '' (nothing to tag)."""
+    from femtools.femutils import is_of_type
+    meshes = [o for o in analysis.Group if o.isDerivedFrom('Fem::FemMeshObject')]
+    if not meshes or not meshes[0].FemMesh.VolumeCount:
+        return ''
+    fm = meshes[0].FemMesh
+    groups = {fm.getGroupName(g): g for g in fm.Groups}
+    def subs(obj):
+        return [s for _, names in obj.References for s in names]
+    mats = [o for o in analysis.Group if is_of_type(o, 'Fem::MaterialCommon')]
+    if any(s not in groups for m in mats for s in subs(m)) or (len(mats) > 1 and not any(n.startswith('Solid') for n in groups)):
+        ok = len(mats) < 2 or all(any(n.startswith(m.Name + '_') and fm.getGroupElementType(g) == 'Volume'
+                                      for n, g in groups.items()) for m in mats)
+        return 'mesh groups' if ok else ''
+    for g, n in [(g, fm.getGroupName(g)) for g in fm.Groups]:
+        if n.endswith('_elements') or n.endswith('_nodes'):
+            fm.removeGroup(g)                                     # stale or untyped groups of an earlier run
+    groups = {fm.getGroupName(g): g for g in fm.Groups}
+    if len(mats) > 1:
+        plan, taken = [], set()
+        for m in mats:
+            if m.References:
+                els = [e for s in subs(m) for e in fm.getGroupElements(groups[s])]
+                taken.update(els); plan.append((m, els))
+        rest = [e for e in fm.Volumes if e not in taken]
+        plan += [(m, rest) for m in mats if not m.References]
+        for m, els in plan:
+            g = fm.addGroup(m.Name + '_elements', 'Volume'); fm.addGroupElements(g, sorted(els))
+    for o in analysis.Group:
+        if o in mats or o in meshes or not getattr(o, 'References', None):
+            continue
+        if any(s not in groups for s in subs(o)):
+            continue                                              # the writer searches these nodes itself
+        nodes = set()
+        for s in subs(o):
+            for e in fm.getGroupElements(groups[s]):
+                nodes.update(fm.getElementNodes(e))
+        g = fm.addGroup(o.Name + '_nodes', 'Node'); fm.addGroupElements(g, sorted(nodes))
+    added = [n for n in (fm.getGroupName(g) for g in fm.Groups) if n.endswith(('_elements', '_nodes'))]
+    return 'tagged' if added else ''
+
+
+def install_fast_lookup():
+    """Let FreeCAD's mesh-set code take a referenced face, edge, vertex or solid's nodes from the group Gmsh made for
+    it, when the reference belongs to the shape that mesh was made from; otherwise it searches as before. Same nodes,
+    seconds instead of many minutes. Stays on for this FreeCAD session (restart FreeCAD to drop it)."""
+    from femmesh import meshtools
+    if getattr(meshtools, '_gripper_fast_lookup', False):
+        return
+    original = meshtools.get_femnodes_by_refshape
+
+    def fast(femmesh, ref):
+        obj, names = ref[0], tuple(ref[1])
+        groups = None
+        for m in obj.Document.Objects:
+            if m.isDerivedFrom('Fem::FemMeshObject') and getattr(m, 'Shape', None) == obj:
+                f = m.FemMesh
+                if (f.NodeCount, f.VolumeCount, f.GroupCount) == (femmesh.NodeCount, femmesh.VolumeCount, femmesh.GroupCount):
+                    groups = {femmesh.getGroupName(g): g for g in femmesh.Groups}
+                    break
+        if groups is None or any(n not in groups for n in names):
+            return original(femmesh, ref)
+        nodes = []
+        for n in names:
+            g = groups[n]
+            if femmesh.getGroupElementType(g) == 'Node':
+                nodes += list(femmesh.getGroupElements(g))
+            else:
+                s = set()
+                for e in femmesh.getGroupElements(g):
+                    s.update(femmesh.getElementNodes(e))
+                nodes += sorted(s)
+        return nodes
+
+    meshtools.get_femnodes_by_refshape = fast
+    meshtools._gripper_fast_lookup = True
+    log('GripperV5d6_FEM: node lookup from Gmsh mesh groups switched on for this FreeCAD session')
+
+
+def mesh_now(item):
+    from femmesh.gmshtools import GmshTools
+    t0 = time.time()
+    err = GmshTools(item['mesh']).create_mesh()
+    if err:
+        FreeCAD.Console.PrintWarning('Gmsh: %s\n' % err)
+    fm = item['mesh'].FemMesh
+    tag = tag_groups(item['analysis'])
+    log('%s: mesh %d nodes, %d volumes, groups: %s (%.0f s)' % (item['analysis'].Name, fm.NodeCount, fm.VolumeCount,
+                                                                tag or 'none (FreeCAD searches the nodes itself)', time.time() - t0))
+
+
+def run(item):
+    from femtools import ccxtools
+    t0 = time.time(); name = item['analysis'].Name
+    if not item['mesh'].FemMesh.VolumeCount:
+        mesh_now(item)
+    fea = ccxtools.FemToolsCcx(item['analysis'], item['solver'])
+    fea.update_objects()
+    wd = os.path.join(WORK_DIR, name) if WORK_DIR else ''
+    if wd:
+        os.makedirs(wd, exist_ok=True)
+    fea.setup_working_dir(wd) if wd else fea.setup_working_dir()
+    fea.setup_ccx()
+    msg = fea.check_prerequisites()
+    if msg:
+        raise RuntimeError('CalculiX prerequisites: ' + msg)
+    fea.write_inp_file(); log('%s: input file written (%.0f s)' % (name, time.time() - t0))
+    fea.ccx_run(); log('%s: CalculiX finished (%.0f s)' % (name, time.time() - t0))
+    fea.load_results()
+    res = [o for o in item['analysis'].Group if o.isDerivedFrom('Fem::FemResultObject')]
+    if not res or not res[-1].NodeNumbers:
+        raise RuntimeError('no CalculiX result for %s: see the .dat/.sta files and the CalculiX output above' % name)
+    r = res[-1]; fm = item['mesh'].FemMesh
+    idx = {n: k for k, n in enumerate(r.NodeNumbers)}
+    vm, s1, dl, dv = list(r.vonMises), list(r.PrincipalMax), list(r.DisplacementLengths), list(r.DisplacementVectors)
+    def peak(nodes=None):
+        ks = range(len(vm)) if nodes is None else [idx[n] for n in nodes if n in idx]
+        return (max(vm[k] for k in ks), max(s1[k] for k in ks), max(dl[k] for k in ks))
+    def where(nodes):
+        # position of the node with the highest von Mises stress among 'nodes' (x y z, mm)
+        n = max((n for n in nodes if n in idx), key=lambda n: vm[idx[n]])
+        v = fm.getNodeById(n)
+        return '%.1f %.1f %.1f' % (v.x, v.y, v.z)
+    out = dict(part=item['part'], case=item['case'], nodes=fm.NodeCount, seconds=time.time() - t0)
+    if item['part'] == 'jaw':
+        sh = item['obj'].Shape
+        jn = group_nodes(fm, ['Solid%d' % (i + 1) for i in item['jaw_ids']]) or group_nodes(fm, [], item['materials'][0] + '_')
+        pn = group_nodes(fm, ['Solid%d' % (i + 1) for i in item['pad_ids']]) or group_nodes(fm, [], item['materials'][1] + '_')
+        face_nodes = lambda names: group_nodes(fm, names) or set(n for f in names for n in fm.getNodesByFace(sh.Faces[int(f[4:]) - 1]))
+        cand = jn - pn
+        out['vm'], out['s1'], out['disp'] = peak(cand)
+        out['vm_at'] = where(cand)
+        # displacement relative to the two pin pockets (their best-fit rigid motion removed), as in the report
+        import numpy as np
+        pins, jl = sorted(face_nodes(item['pin_faces'])), sorted(jn - pn)
+        xyz = lambda nodes: np.array([(v.x, v.y, v.z) for v in (fm.getNodeById(n) for n in nodes)])
+        uvw = lambda nodes: np.array([(v.x, v.y, v.z) for v in (dv[idx[n]] for n in nodes)])
+        Xp, Up = xyz(pins), uvw(pins); c = Xp.mean(0); d = Xp - c
+        M = np.zeros((3 * len(pins), 6)); M[0::3, 0] = M[1::3, 1] = M[2::3, 2] = 1.0
+        M[0::3, 4], M[0::3, 5], M[1::3, 5], M[1::3, 3], M[2::3, 3], M[2::3, 4] = d[:, 2], -d[:, 1], d[:, 0], -d[:, 2], d[:, 1], -d[:, 0]
+        sol = np.linalg.lstsq(M, Up.reshape(-1), rcond=None)[0]
+        Xj = xyz(jl); Urel = uvw(jl) - (sol[:3] + np.cross(sol[3:], Xj - c))
+        out['disp'] = float(np.linalg.norm(Urel, axis=1).max())
+        # squeeze: how far the strip moves into the pad (+x), relative to the faces where the pad sits on the jaw
+        strip = face_nodes(item['strip_faces'])
+        seat = jn & pn
+        ux = lambda nodes: [dv[idx[n]].x for n in nodes if n in idx]
+        out['squeeze'] = sum(ux(strip)) / max(len(strip), 1) - sum(ux(seat)) / max(len(seat), 1)
+    else:
+        cand = set(r.NodeNumbers)
+        out['vm'], out['s1'], out['disp'] = peak()
+    # peaks 2 mm or more from every held or loaded hole: the edges of held faces are stress singularities whose peak
+    # depends on the mesh; this value does not
+    def far(n):
+        v = fm.getNodeById(n)
+        return all(math.hypot(v.x - cx, v.y - cy) > rad + HOLE_GAP for (cx, cy), rad in item['holes'])
+    farn = [n for n in cand if far(n)]
+    pf = peak(farn)
+    out['vm_far'], out['s1_far'] = pf[0], pf[1]
+    ref = item['reference']
+    out.update(ref_vm=ref['vm'], ref_s1=ref['s1'], ref_disp=ref['disp'], ref_vm_far=ref.get('vm_far'), ref_s1_far=ref.get('s1_far'))
+    edge_txt = ''
+    if item['part'] == 'jaw' and DATA.get('jaw_bond_edge'):
+        # also BOND_GAP or more from the edges of the glue line between pad and jaw (the report's points along them)
+        E = np.array(DATA['jaw_bond_edge']); e2 = (E ** 2).sum(1); P = xyz(farn); dmin = np.empty(len(P))
+        for k in range(0, len(P), 5000):
+            p = P[k:k + 5000]
+            dmin[k:k + 5000] = np.sqrt(np.maximum(((p ** 2).sum(1)[:, None] + e2[None, :] - 2.0 * p @ E.T).min(1), 0.0))
+        fe = [n for n, dd in zip(farn, dmin) if dd > BOND_GAP]
+        pe = peak(fe)
+        out['vm_far_edge'], out['s1_far_edge'] = pe[0], pe[1]
+        out['vm_far_edge_at'] = where(fe)
+        out.update(ref_vm_far_edge=ref.get('vm_far_edge'), ref_s1_far_edge=ref.get('s1_far_edge'))
+        edge_txt = ' | also %g mm or more from the bond\'s edges: FreeCAD %5.2f / %5.2f, report %5.2f / %5.2f MPa' % (
+            BOND_GAP, pe[0], pe[1], ref.get('vm_far_edge', float('nan')), ref.get('s1_far_edge', float('nan')))
+    if 'squeeze' in out:
+        out['ref_squeeze'] = item['strip']['squeeze_mm']
+    line = ('%-24s %-19s %7d nodes %4.0f s | peak von Mises / max principal: FreeCAD %5.2f / %5.2f, report %5.2f / %5.2f MPa'
+            ' | %g mm or more from the holes: FreeCAD %5.2f / %5.2f, report %5.2f / %5.2f MPa | displacement: FreeCAD %.4f, report %.4f mm') % (
+        item['part'], item['case'], out['nodes'], out['seconds'], out['vm'], out['s1'], ref['vm'], ref['s1'],
+        HOLE_GAP, out['vm_far'], out['s1_far'], ref.get('vm_far', float('nan')), ref.get('s1_far', float('nan')), out['disp'], ref['disp'])
+    line += edge_txt
+    if 'squeeze' in out:
+        line += ' | pad squeeze %.3f mm (report, %s: %.3f mm)' % (out['squeeze'], item['strip'].get('squeeze_model', '2D section, plane strain'), item['strip']['squeeze_mm'])
+    log(line)
+    return out
+
+
+def main():
+    doc = FreeCAD.newDocument('GripperV5d6_FEM')
+    items = []
+    for case in CASES:
+        if 'jaw' in PARTS:
+            items.append(build_jaw(doc, case))
+        if 'links' in PARTS:
+            items += [build_link(doc, case, w) for w in ('Link_R_Front', 'Link_R_Back')]
+        if 'gear_arms' in PARTS:
+            items += [build_arm(doc, case, w) for w in ARM_FILES]
+    doc.recompute()
+    log('GripperV5d6_FEM: %d analyses built (%s, TPU %s)' % (len(items), ', '.join(CASES), PAD_GRADE))
+    if MESH_NOW or RUN:
+        for it in items:
+            mesh_now(it)
+    results = [run(it) for it in items] if RUN else []
+    if RESULTS_CSV and results:
+        keys = ['part', 'case', 'nodes', 'seconds', 'vm', 'ref_vm', 's1', 'ref_s1', 'vm_far', 'ref_vm_far', 's1_far', 'ref_s1_far',
+                'vm_far_edge', 'ref_vm_far_edge', 's1_far_edge', 'ref_s1_far_edge', 'disp', 'ref_disp', 'squeeze', 'ref_squeeze',
+                'vm_at', 'vm_far_edge_at']
+        with open(RESULTS_CSV, 'w') as f:
+            f.write(','.join(keys) + '\n')
+            for r in results:
+                f.write(','.join(('%.4g' % r[k]) if isinstance(r.get(k), float) else str(r.get(k, '')) for k in keys) + '\n')
+    if SAVE_AS:
+        doc.saveAs(SAVE_AS)
+    return doc, items, results
+
+
+def retag_open_document():
+    doc = FreeCAD.ActiveDocument
+    for an in [o for o in doc.Objects if o.isDerivedFrom('Fem::FemAnalysis')]:
+        log('%s: groups: %s' % (an.Name, tag_groups(an) or 'none (mesh it first)'))
+
+
+if __name__ in ('__main__', 'GripperV5d6_FEM'):
+    if FAST_LOOKUP:
+        install_fast_lookup()
+    retag_open_document() if RETAG_OPEN_DOCUMENT else main()

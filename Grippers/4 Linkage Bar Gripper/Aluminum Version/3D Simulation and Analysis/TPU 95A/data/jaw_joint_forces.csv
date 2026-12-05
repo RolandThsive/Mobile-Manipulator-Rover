@@ -1,0 +1,10 @@
+case,model,RA_x_N,RA_y_N,RA_z_N,MA_x_Nmm,MA_y_Nmm,RC_x_N,RC_y_N,RC_z_N,MC_x_Nmm,MC_y_Nmm,statics_FA_x_N,statics_FA_y_N,statics_FC_x_N,statics_FC_y_N
+Can355_Side,"glued pad, pressure gradient over the height (this report)",6.42,-51.63,-3.68,51.4,-1.4,-23.84,55.83,5.62,-35.9,-10.8,6.64,-52.15,-24.06,56.35
+Can355_Side,"glued pad, even pressure over the height",6.42,-51.63,-3.84,54.0,-0.6,-23.84,55.84,5.78,-32.0,-8.7,6.64,-52.15,-24.06,56.35
+Can355_Side,pad force on the seat (earlier jaw model),6.49,-51.78,-3.96,56.5,1.0,-23.9,55.98,5.89,-30.9,-7.7,6.64,-52.15,-24.06,56.35
+OliveOil1L_Side,"glued pad, pressure gradient over the height (this report)",7.98,-45.24,-9.41,126.1,-7.7,-39.47,56.18,16.74,5.2,19.0,8.19,-45.56,-39.7,56.5
+OliveOil1L_Side,"glued pad, even pressure over the height",7.98,-45.26,-10.2,138.3,-5.0,-39.49,56.2,17.53,30.5,38.4,8.19,-45.56,-39.7,56.5
+OliveOil1L_Side,pad force on the seat (earlier jaw model),7.48,-44.54,-10.78,147.7,-4.2,-38.98,55.48,18.11,47.2,53.5,8.19,-45.56,-39.7,56.5
+Chartreuse700_Side,"glued pad, pressure gradient over the height (this report)",11.91,-53.59,-13.4,182.2,-12.7,-32.39,59.61,20.02,-106.5,-42.3,12.25,-54.2,-32.72,60.22
+Chartreuse700_Side,"glued pad, even pressure over the height",11.91,-53.57,-13.93,190.6,-10.6,-32.38,59.59,20.54,-92.0,-33.3,12.25,-54.2,-32.72,60.22
+Chartreuse700_Side,pad force on the seat (earlier jaw model),12.0,-53.74,-14.27,198.1,-8.1,-32.47,59.75,20.89,-88.3,-25.9,12.25,-54.2,-32.72,60.22

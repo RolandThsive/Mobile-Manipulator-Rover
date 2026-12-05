@@ -1,6 +1,6 @@
 # 4 Linkage Bar Gripper
 
-A two-finger gripper for the rover's arm. Each finger is a four-bar linkage driven by a 12 V N20 gear motor through a self-locking worm and two worm wheels. TPU pads are printed onto the jaws.
+A two-finger gripper for the rover's arm. Each finger is a four-bar linkage driven by a 12 V N20 gear motor through a self-locking worm and two worm wheels. TPU pads on the jaws grip the load: printed onto the jaws in the PETG Version, separate wrap-around pads glued on in the Aluminum Version.
 
 The gripper comes in two builds of the same design (Gripper V5.6, N20 motor): a 3D-printed **PETG Version** and an **Aluminum Version** with aluminium-sheet parts.
 
@@ -16,7 +16,7 @@ The gripper comes in two builds of the same design (Gripper V5.6, N20 motor): a 
 | File | What it explains |
 |---|---|
 | [`PETG Version/Results_PETG.md`](PETG%20Version/Results_PETG.md) | The simulation results for the **PETG Version**: the three TPU pad grades (95A, 85A, 60A) compared, the PETG parts under three different loads, and how the N20 motor behaves with those loads |
-| [`Aluminum Version/Results_Aluminum.md`](Aluminum%20Version/Results_Aluminum.md) | The simulation results for the **Aluminum Version** |
+| [`Aluminum Version/Results_Aluminum.md`](Aluminum%20Version/Results_Aluminum.md) | The simulation results for the **Aluminum Version**: the same three TPU pad grades and three loads, the 6061-T6 parts with the N20 motor pushing up to its stall torque, the glue line between pad and jaw, and how the two versions compare |
 
 ## How to browse this folder
 
@@ -36,21 +36,25 @@ The gripper comes in two builds of the same design (Gripper V5.6, N20 motor): a 
 │   └── 3D Simulation and Analysis/    ← full 3D reports, one folder per TPU pad grade
 └── Aluminum Version/
     ├── Results_Aluminum.md            ← simulation results, Aluminum Version
-    └── CAD/
-        └── Step Files/                ← same layout as the PETG Version
+    ├── Results_Aluminum_pictures/     ← the pictures used in Results_Aluminum.md
+    ├── CAD/
+    │   └── Step Files/                ← same layout as the PETG Version
+    └── 3D Simulation and Analysis/    ← full 3D reports, one folder per TPU pad grade
 ```
 
 ### Step 1: read the results
 
-Start with [`PETG Version/Results_PETG.md`](PETG%20Version/Results_PETG.md). It sums up the simulations on one page, with pictures, and recommends which TPU grade to print the pads in.
+Start with the results page of your version: [`PETG Version/Results_PETG.md`](PETG%20Version/Results_PETG.md) or [`Aluminum Version/Results_Aluminum.md`](Aluminum%20Version/Results_Aluminum.md). Each sums up its simulations on one page, with pictures, and recommends which TPU grade to use for the pads. The aluminium page also compares the two versions.
 
-For the full detail of one pad grade, open its report in `PETG Version/3D Simulation and Analysis`:
+For the full detail of one pad grade, open its report in the version's `3D Simulation and Analysis` folder:
 
-- [TPU 95A](PETG%20Version/3D%20Simulation%20and%20Analysis/TPU%2095A/README.md)
-- [TPU 85A](PETG%20Version/3D%20Simulation%20and%20Analysis/TPU%2085A/README.md)
-- [TPU 60A](PETG%20Version/3D%20Simulation%20and%20Analysis/TPU%2060A/README.md)
+| Pad grade | PETG Version | Aluminum Version |
+|---|---|---|
+| TPU 95A | [report](PETG%20Version/3D%20Simulation%20and%20Analysis/TPU%2095A/README.md) | [report](Aluminum%20Version/3D%20Simulation%20and%20Analysis/TPU%2095A/README.md) |
+| TPU 85A | [report](PETG%20Version/3D%20Simulation%20and%20Analysis/TPU%2085A/README.md) | [report](Aluminum%20Version/3D%20Simulation%20and%20Analysis/TPU%2085A/README.md) |
+| TPU 60A | [report](PETG%20Version/3D%20Simulation%20and%20Analysis/TPU%2060A/README.md) | [report](Aluminum%20Version/3D%20Simulation%20and%20Analysis/TPU%2060A/README.md) |
 
-Each grade folder holds the report itself (`README.md`), its `pictures/` and `data/` tables, the `scripts/` that produced it, and a `freecad/` folder. The `freecad/` folder has a FreeCAD FEM macro that rebuilds the jaw, link and gear-arm analyses from the STEP files in `PETG Version/CAD`. The macro finds those files by itself, as long as `3D Simulation and Analysis` stays next to `CAD`.
+Each grade folder holds the report itself (`README.md`), its `pictures/` and `data/` tables, the `scripts/` that produced it, and a `freecad/` folder. The `freecad/` folder has a FreeCAD FEM macro that rebuilds the jaw, link and gear-arm analyses from the STEP files in the version's own `CAD` folder. The macro finds those files by itself, as long as `3D Simulation and Analysis` stays next to `CAD`.
 
 ### Step 2: pick a version and open the whole gripper
 
@@ -110,6 +114,8 @@ Where each bearing stack sits:
 
 Both versions have the same folders and the same part names. The differences are:
 
+- the material of the designed parts: printed PETG against aluminium sheet (the simulations take 6061-T6);
+- the pads: printed onto the PETG jaws, against separate wrap-around pads that slip over the aluminium jaws' tips (the simulations take them as glued on);
 - the top assembly's name: `..._3DPrinted.step` against `..._AluminumSheet.step`;
 - the M3 nuts, which only the PETG Version has (`Hardware/Fasteners/Nuts/`);
 - the simulation results, in [`PETG Version/Results_PETG.md`](PETG%20Version/Results_PETG.md) and [`Aluminum Version/Results_Aluminum.md`](Aluminum%20Version/Results_Aluminum.md).
